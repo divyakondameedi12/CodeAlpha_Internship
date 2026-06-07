@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Grade Tracker — CodeAlpha</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f1a;
+    --surface: #13162a;
+    --surface2: #1a1e35;
+    --border: #252a45;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --accent3: #43e97b;
+    --text: #e8eaf6;
+    --muted: #8892b0;
+    --pass: #43e97b;
+    --fail: #ff6584;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, #1a1e35 0%, #0d0f1a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .logo {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items:center; justify-content:center;
+    font-size: 20px;
+  }
+  header h1 {
+    font-family:'Syne', sans-serif;
+    font-size: 22px; font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  header span { color: var(--accent); }
+  .badge {
+    margin-left:auto;
+    background: rgba(108,99,255,0.15);
+    border: 1px solid rgba(108,99,255,0.4);
+    color: var(--accent);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+
+  .grid { display: grid; grid-template-columns: 320px 1fr; gap: 24px; }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex; align-items:center; gap:8px;
+  }
+  .panel-body { padding: 20px; }
+
+  label { display:block; font-size:11px; color:var(--muted); margin-bottom:6px; letter-spacing:0.8px; text-transform:uppercase; }
+  input, select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    margin-bottom: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  input::placeholder { color: var(--muted); }
+
+  .btn {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 8px;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #5a52e0; transform: translateY(-1px); }
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-danger { background: rgba(255,101,132,0.15); color: var(--fail); border: 1px solid rgba(255,101,132,0.3); }
+  .btn-danger:hover { background: rgba(255,101,132,0.25); }
+
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    gap: 4px;
+  }
+  .tab {
+    padding: 12px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    cursor: pointer;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .tab-content { display: none; padding: 20px; }
+  .tab-content.active { display: block; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+  }
+  td { padding: 12px; border-bottom: 1px solid rgba(37,42,69,0.5); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .grade-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'Syne', sans-serif;
+  }
+  .grade-A { background:rgba(67,233,123,0.15); color:#43e97b; }
+  .grade-B { background:rgba(79,209,197,0.15); color:#4fd1c5; }
+  .grade-C { background:rgba(246,173,85,0.15); color:#f6ad55; }
+  .grade-D { background:rgba(255,152,0,0.15); color:#ff9800; }
+  .grade-F { background:rgba(255,101,132,0.15); color:#ff6584; }
+  .status-pass { color: var(--pass); font-weight: 600; }
+  .status-fail { color: var(--fail); font-weight: 600; }
+
+  .stat-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-card .val {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .stat-card .lbl { font-size: 11px; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.8px; }
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 13px;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 1000;
+    min-width: 260px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { border-color: var(--pass); }
+  .toast.error { border-color: var(--fail); }
+
+  .empty { text-align:center; padding: 40px; color: var(--muted); font-size: 13px; }
+  .empty .icon { font-size: 36px; margin-bottom: 12px; }
+  .divider { height:1px; background:var(--border); margin: 16px 0; }
+
+  .subject-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(37,42,69,0.5);
+    font-size: 13px;
+  }
+  .progress-bar {
+    width: 100%;
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.5s;
+  }
+  .search-box {
+    position: relative; margin-bottom: 16px;
+  }
+  .search-box input { margin-bottom: 0; padding-left: 36px; }
+  .search-box::before {
+    content: '⌕';
+    position: absolute;
+    left: 12px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 16px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">📊</div>
+  <h1>Student <span>Grade</span> Tracker</h1>
+  <div class="badge">CODEALPHA · TASK 1</div>
+</header>
+
+<div class="container">
+  <div class="grid">
+
+    <!-- LEFT PANEL: Input -->
+    <div>
+      <div class="panel" style="margin-bottom:16px">
+        <div class="panel-header">➕ Add Student</div>
+        <div class="panel-body">
+          <label>Student Name</label>
+          <input type="text" id="sName" placeholder="e.g. Arjun Sharma">
+          <label>Student ID</label>
+          <input type="text" id="sId" placeholder="e.g. CS2024001">
+          <button class="btn btn-primary" onclick="addStudent()">Add Student</button>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:16px">
+        <div class="panel-header">📝 Add Grade</div>
+        <div class="panel-body">
+          <label>Select Student</label>
+          <select id="gradeStudent">
+            <option value="">— Select Student —</option>
+          </select>
+          <label>Subject</label>
+          <input type="text" id="gradeSubject" placeholder="e.g. Mathematics">
+          <label>Grade (0 – 100)</label>
+          <input type="number" id="gradeValue" min="0" max="100" placeholder="85">
+          <button class="btn btn-primary" onclick="addGrade()">Add Grade</button>
+        </div>
+      </div>
+
+      <!-- Summary stats -->
+      <div class="panel">
+        <div class="panel-header">📈 Class Stats</div>
+        <div class="panel-body" id="classSummaryPanel">
+          <div class="empty"><div class="icon">🎓</div>Add students to see stats</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL: Main view -->
+    <div class="panel">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('all')">All Students</div>
+        <div class="tab" onclick="switchTab('report')">Student Report</div>
+        <div class="tab" onclick="switchTab('grades')">Grade Distribution</div>
+      </div>
+
+      <!-- All Students Tab -->
+      <div class="tab-content active" id="tab-all">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Search by name or ID..." oninput="renderAll()">
+        </div>
+        <div id="allStudentsTable"></div>
+      </div>
+
+      <!-- Student Report Tab -->
+      <div class="tab-content" id="tab-report">
+        <label>Select Student</label>
+        <select id="reportStudent" onchange="renderReport()">
+          <option value="">— Select Student —</option>
+        </select>
+        <div id="reportContent"></div>
+      </div>
+
+      <!-- Grade Distribution Tab -->
+      <div class="tab-content" id="tab-grades">
+        <div id="distContent"><div class="empty"><div class="icon">📊</div>No data yet</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let students = [];
+
+  function getGradeLetter(score) {
+    if (score >= 90) return 'A';
+    if (score >= 80) return 'B';
+    if (score >= 70) return 'C';
+    if (score >= 60) return 'D';
+    return 'F';
+  }
+
+  function showToast(msg, type='success') {
+    const t = document.getElementById('toast');
+    t.textContent = (type==='success'?'✓ ':'✗ ') + msg;
+    t.className = 'toast show ' + type;
+    setTimeout(()=> t.classList.remove('show'), 2800);
+  }
+
+  function addStudent() {
+    const name = document.getElementById('sName').value.trim();
+    const id   = document.getElementById('sId').value.trim();
+    if (!name || !id) { showToast('Name and ID are required.', 'error'); return; }
+    if (students.find(s => s.id.toLowerCase() === id.toLowerCase())) {
+      showToast('Student ID already exists!', 'error'); return;
+    }
+    students.push({ name, id, grades: [] });
+    document.getElementById('sName').value = '';
+    document.getElementById('sId').value = '';
+    refreshDropdowns();
+    renderAll();
+    renderClassSummary();
+    showToast(`${name} added successfully!`);
+  }
+
+  function addGrade() {
+    const sid = document.getElementById('gradeStudent').value;
+    const sub = document.getElementById('gradeSubject').value.trim();
+    const val = parseFloat(document.getElementById('gradeValue').value);
+    if (!sid) { showToast('Select a student.', 'error'); return; }
+    if (!sub) { showToast('Enter a subject name.', 'error'); return; }
+    if (isNaN(val) || val < 0 || val > 100) { showToast('Grade must be 0–100.', 'error'); return; }
+    const s = students.find(s => s.id === sid);
+    s.grades.push({ subject: sub, score: val });
+    document.getElementById('gradeSubject').value = '';
+    document.getElementById('gradeValue').value = '';
+    renderAll();
+    renderReport();
+    renderDistribution();
+    renderClassSummary();
+    showToast(`Grade ${val} (${getGradeLetter(val)}) added for ${sub}`);
+  }
+
+  function removeStudent(id) {
+    if (!confirm('Remove this student?')) return;
+    students = students.filter(s => s.id !== id);
+    refreshDropdowns();
+    renderAll();
+    renderReport();
+    renderDistribution();
+    renderClassSummary();
+    showToast('Student removed.');
+  }
+
+  function getAvg(grades) {
+    if (!grades.length) return 0;
+    return grades.reduce((a,b)=>a+b.score,0)/grades.length;
+  }
+
+  function refreshDropdowns() {
+    const opts = '<option value="">— Select Student —</option>'
+      + students.map(s=>`<option value="${s.id}">${s.name} (${s.id})</option>`).join('');
+    document.getElementById('gradeStudent').innerHTML = opts;
+    document.getElementById('reportStudent').innerHTML = opts;
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll('.tab').forEach((t,i)=> {
+      const tabs=['all','report','grades'];
+      t.classList.toggle('active', tabs[i]===name);
+    });
+    document.querySelectorAll('.tab-content').forEach(tc=> {
+      tc.classList.remove('active');
+    });
+    document.getElementById('tab-'+name).classList.add('active');
+  }
+
+  function renderAll() {
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    const filtered = students.filter(s =>
+      s.name.toLowerCase().includes(query) || s.id.toLowerCase().includes(query));
+
+    if (!filtered.length) {
+      document.getElementById('allStudentsTable').innerHTML =
+        `<div class="empty"><div class="icon">${students.length?'🔍':'🎓'}</div>${students.length?'No results found':'No students yet. Add one!'}</div>`;
+      return;
+    }
+
+    let html = `<table><thead><tr>
+      <th>#</th><th>Name</th><th>ID</th><th>Subjects</th>
+      <th>Average</th><th>Grade</th><th>Status</th><th></th>
+    </tr></thead><tbody>`;
+
+    filtered.forEach((s,i)=>{
+      const avg = getAvg(s.grades);
+      const letter = s.grades.length ? getGradeLetter(avg) : '—';
+      const status = s.grades.length ? (avg>=60?'PASS':'FAIL') : '—';
+      html += `<tr>
+        <td style="color:var(--muted)">${i+1}</td>
+        <td style="font-weight:600">${s.name}</td>
+        <td style="color:var(--muted)">${s.id}</td>
+        <td>${s.grades.length}</td>
+        <td>${s.grades.length ? avg.toFixed(1) : '—'}</td>
+        <td>${s.grades.length ? `<span class="grade-badge grade-${letter}">${letter}</span>` : '—'}</td>
+        <td class="${status==='PASS'?'status-pass':status==='FAIL'?'status-fail':''}">${status}</td>
+        <td><button onclick="removeStudent('${s.id}')" style="background:none;border:none;cursor:pointer;color:var(--fail);font-size:16px;" title="Remove">🗑</button></td>
+      </tr>`;
+    });
+    html += '</tbody></table>';
+    document.getElementById('allStudentsTable').innerHTML = html;
+  }
+
+  function renderReport() {
+    const sid = document.getElementById('reportStudent').value;
+    const el  = document.getElementById('reportContent');
+    if (!sid) { el.innerHTML = '<div class="empty"><div class="icon">📋</div>Select a student above</div>'; return; }
+    const s = students.find(s=>s.id===sid);
+    if (!s) return;
+
+    const avg  = getAvg(s.grades);
+    const high = s.grades.length ? Math.max(...s.grades.map(g=>g.score)) : 0;
+    const low  = s.grades.length ? Math.min(...s.grades.map(g=>g.score)) : 0;
+    const letter = s.grades.length ? getGradeLetter(avg) : '—';
+
+    let html = `
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;margin-top:16px;">
+        <div class="stat-card"><div class="val" style="font-size:22px">${s.grades.length?avg.toFixed(1):'—'}</div><div class="lbl">Average</div></div>
+        <div class="stat-card"><div class="val" style="font-size:22px;color:var(--pass)">${s.grades.length?high.toFixed(1):'—'}</div><div class="lbl">Highest</div></div>
+        <div class="stat-card"><div class="val" style="font-size:22px;color:var(--fail)">${s.grades.length?low.toFixed(1):'—'}</div><div class="lbl">Lowest</div></div>
+        <div class="stat-card"><div class="val" style="font-size:22px">${letter}</div><div class="lbl">Grade</div></div>
+      </div>`;
+
+    if (!s.grades.length) {
+      html += '<div class="empty"><div class="icon">📝</div>No grades recorded yet</div>';
+    } else {
+      html += '<div>';
+      s.grades.forEach(g => {
+        const l = getGradeLetter(g.score);
+        html += `<div class="subject-row">
+          <span>${g.subject}</span>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="color:var(--muted)">${g.score.toFixed(1)}</span>
+            <span class="grade-badge grade-${l}">${l}</span>
+          </div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${g.score}%"></div></div>`;
+      });
+      html += '</div>';
+      const status = avg>=60 ? 'PASS' : 'FAIL';
+      html += `<div style="margin-top:16px;padding:12px;background:var(--surface2);border-radius:8px;display:flex;justify-content:space-between;align-items:center">
+        <span style="color:var(--muted);font-size:12px">FINAL STATUS</span>
+        <span class="${status==='PASS'?'status-pass':'status-fail'}" style="font-size:18px;font-family:'Syne',sans-serif;font-weight:800">${status}</span>
+      </div>`;
+    }
+    el.innerHTML = html;
+  }
+
+  function renderDistribution() {
+    const el = document.getElementById('distContent');
+    const graded = students.filter(s=>s.grades.length);
+    if (!graded.length) {
+      el.innerHTML = '<div class="empty"><div class="icon">📊</div>No grades recorded yet</div>';
+      return;
+    }
+    const dist = {A:0,B:0,C:0,D:0,F:0};
+    graded.forEach(s=>{
+      const l = getGradeLetter(getAvg(s.grades));
+      dist[l]++;
+    });
+    const total = graded.length;
+    const colors = {A:'#43e97b',B:'#4fd1c5',C:'#f6ad55',D:'#ff9800',F:'#ff6584'};
+    let html = '<div style="margin-top:4px">';
+    Object.entries(dist).forEach(([l,count])=>{
+      const pct = total ? (count/total*100).toFixed(0) : 0;
+      html += `<div style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <span><span class="grade-badge grade-${l}" style="margin-right:8px">${l}</span>${['A (90-100)','B (80-89)','C (70-79)','D (60-69)','F (< 60)'][Object.keys(dist).indexOf(l)]}</span>
+          <span style="color:var(--muted)">${count} student${count!==1?'s':''} (${pct}%)</span>
+        </div>
+        <div class="progress-bar" style="height:10px">
+          <div style="width:${pct}%;height:100%;border-radius:5px;background:${colors[l]};transition:width 0.6s"></div>
+        </div>
+      </div>`;
+    });
+    const pass = graded.filter(s=>getAvg(s.grades)>=60).length;
+    const fail = total - pass;
+    html += `</div><div class="divider"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="stat-card"><div class="val" style="color:var(--pass)">${pass}</div><div class="lbl">Passing</div></div>
+        <div class="stat-card"><div class="val" style="color:var(--fail)">${fail}</div><div class="lbl">Failing</div></div>
+      </div>`;
+    el.innerHTML = html;
+  }
+
+  function renderClassSummary() {
+    const el = document.getElementById('classSummaryPanel');
+    const graded = students.filter(s=>s.grades.length);
+    if (!students.length) {
+      el.innerHTML = '<div class="empty"><div class="icon">🎓</div>Add students to see stats</div>';
+      return;
+    }
+    const classAvg = graded.length ? graded.reduce((a,s)=>a+getAvg(s.grades),0)/graded.length : 0;
+    const top = graded.sort((a,b)=>getAvg(b.grades)-getAvg(a.grades))[0];
+    el.innerHTML = `
+      <div class="stats-row" style="grid-template-columns:1fr 1fr">
+        <div class="stat-card"><div class="val">${students.length}</div><div class="lbl">Total</div></div>
+        <div class="stat-card"><div class="val" style="font-size:20px">${classAvg.toFixed(1)}</div><div class="lbl">Avg Score</div></div>
+      </div>
+      ${top?`<div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px;font-size:12px">
+        <div style="color:var(--muted);margin-bottom:4px;font-size:10px;letter-spacing:0.8px">🏆 TOP STUDENT</div>
+        <div style="font-weight:600;margin-bottom:2px">${top.name}</div>
+        <div style="color:var(--accent)">${getAvg(top.grades).toFixed(1)} avg</div>
+      </div>`:''}`;
+  }
+
+  // Init
+  renderAll();
+  renderReport();
+  renderDistribution();
+</script>
+</body>
+</html>
