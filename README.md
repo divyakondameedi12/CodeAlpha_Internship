@@ -26,7 +26,7 @@
 | **Email** | divyakondameedi2@gmail.com |
 | **Internship** | Java Programming — CodeAlpha |
 | **Duration** | June 2026 |
-| **LinkedIn** | [Connect with me](https://linkedin.com/in/YOUR_LINKEDIN) |
+| **LinkedIn** | [Connect with me](https://www.linkedin.com/in/divya-kondameedi-36305530a/?lipi=urn%3Ali%3Apage%3Ad_flagship3_feed%3BGwVl%2BdTlSk2aEB1KWVOBOA%3D%3D) |
 
 ---
 
@@ -177,8 +177,8 @@ CodeAlpha_Internship/
 
 <div align="center">
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/YOUR_LINKEDIN)
-[![GitHub](https://img.shields.io/badge/GitHub-Follow-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/YOUR_USERNAME)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/divya-kondameedi-36305530a/?lipi=urn%3Ali%3Apage%3Ad_flagship3_feed%3BGwVl%2BdTlSk2aEB1KWVOBOA%3D%3D)
+[![GitHub](https://img.shields.io/badge/GitHub-Follow-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/divyakondameedi12)
 [![Email](https://img.shields.io/badge/Email-Contact-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:divyakondameedi2@gmail.com)
 
 </div>
